@@ -79,6 +79,14 @@ export default function (eleventyConfig) {
   });
   eleventyConfig.addFilter('json', (value) => JSON.stringify(value));
   eleventyConfig.addFilter('dashes', (s) => String(s).replace('-', '–'));
+  eleventyConfig.addFilter('year', () => new Date().getFullYear());
+  // The Sunday ride's height profile as an SVG path, scaled to the box.
+  eleventyConfig.addFilter('profile', (heights, width, height, closed = false) => {
+    const top = Math.max(...heights);
+    const points = heights.map((h, i) => [(i / (heights.length - 1)) * width, height - 6 - (h / top) * (height - 18)]);
+    const line = points.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
+    return closed ? `${line} L${width} ${height} L0 ${height} Z` : line;
+  });
   eleventyConfig.addFilter('bikeTypes', (bikes) => TYPES.filter((t) => bikes.some((b) => b.data.type === t)));
 
   return {

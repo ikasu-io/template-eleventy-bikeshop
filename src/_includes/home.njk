@@ -1,17 +1,27 @@
 {%- set mail = "mailto:" + shop.email -%}
 <section class="hero">
   <div class="container">
-    <h1 class="hero-title">{{ hero.title | safe }}</h1>
+    <div class="hero-top">
+      <p class="hero-kicker"><span>Bike shop &amp; workshop</span><span>{{ shop.address.town }}</span><span>Since 2014</span></p>
+      <h1 class="hero-title">{{ hero.title | safe }}</h1>
+    </div>
     <div class="hero-row">
       <p class="lead">{{ hero.text }}</p>
       <p class="actions">
-        <a class="button" href="#workshop">Book a service</a>
+        <a class="button" href="#workshop">Book a service <span aria-hidden="true">→</span></a>
         <a class="button button-outline" href="#bikes">See the bikes</a>
       </p>
     </div>
     <div class="hero-media">
       <img src="{{ hero.image | image }}" alt="{{ hero.alt }}" sizes="(min-width: 80rem) 76rem, 100vw" loading="eager" fetchpriority="high" class="hero-image">
-      <p class="sticker">{{ hero.sticker }}</p>
+      <div class="sticker">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <defs><path id="sticker-ring" d="M100 100m-74 0a74 74 0 1 1 148 0a74 74 0 1 1-148 0"/></defs>
+          <text><textPath href="#sticker-ring" textLength="464" lengthAdjust="spacing">{{ hero.sticker | upper }} ✱</textPath></text>
+        </svg>
+        <span class="sticker-core" aria-hidden="true">{% include "logo.svg" %}</span>
+        <span class="visually-hidden">{{ hero.sticker }}</span>
+      </div>
     </div>
   </div>
 </section>
@@ -25,9 +35,11 @@
 
 <section id="bikes" class="section">
   <div class="container">
-    <header class="section-head">
-      <p class="eyebrow">{{ bikes.eyebrow }}</p>
-      <h2>{{ bikes.title }}</h2>
+    <header class="section-head section-head-wide">
+      <div>
+        <p class="eyebrow">{{ bikes.eyebrow }}</p>
+        <h2>{{ bikes.title }}</h2>
+      </div>
       <p>{{ bikes.text }}</p>
     </header>
     <div class="filter" data-filter hidden>
@@ -46,6 +58,7 @@
         <div class="bike-media">
           <img src="{{ b.image | image }}" alt="{{ b.alt }}" sizes="(min-width: 80rem) 24rem, (min-width: 48rem) 45vw, 100vw">
           <span class="status status-{{ b.status }}">{{ "In stock" if b.status == "in-stock" else ("Reserved" if b.status == "reserved" else "Sold") }}</span>
+          <span class="tag" aria-hidden="true">{% if b.status == "sold" %}<s>{{ b.price | pounds }}</s>{% else %}{{ b.price | pounds }}{% endif %}</span>
         </div>
         <div class="bike-body">
           <p class="bike-type">{{ b.type | capitalize }} · {{ b.sizes }}</p>
@@ -84,7 +97,13 @@
       </p>
     </div>
     <div class="menu-card">
-      <h3>Workshop prices</h3>
+      <div class="ticket-head">
+        <div>
+          <p class="ticket-no" aria-hidden="true">Workshop ticket · {{ "now" | year }}</p>
+          <h3>Workshop prices</h3>
+        </div>
+        <p class="ticket-stamp" aria-hidden="true">Price agreed<br>before we start</p>
+      </div>
       <dl class="service-menu">
         {%- for s in workshop.services %}
         <div>
@@ -127,6 +146,13 @@
       <p class="eyebrow">{{ ride.eyebrow }}</p>
       <h2>{{ ride.title }}</h2>
       <p>{{ ride.text }}</p>
+      <figure class="profile">
+        <svg viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true">
+          <path class="profile-area" d="{{ ride.profile | profile(400, 90, true) }}"/>
+          <path class="profile-line" d="{{ ride.profile | profile(400, 90) }}"/>
+        </svg>
+        <figcaption><span>Shop</span><span>{{ ride.profileNote }}</span><span>Coffee</span><span>Shop</span></figcaption>
+      </figure>
       <dl class="ride-facts">
         {%- for f in ride.facts %}<div><dt>{{ f.value }}</dt><dd>{{ f.label }}</dd></div>{% endfor -%}
       </dl>
